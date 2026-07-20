@@ -8,15 +8,12 @@ import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.util.listModules
 import me.weishu.kernelsu.ui.util.module.sanitizeVersionString
 import me.weishu.kernelsu.ui.util.readJson
+import me.weishu.kernelsu.ui.util.zygiskRequired
 import okhttp3.CacheControl
 import okhttp3.Request
 import org.json.JSONArray
 
 class ModuleRepositoryImpl : ModuleRepository {
-
-    companion object {
-        private const val TAG = "ModuleRepository"
-    }
 
     override suspend fun getModules(): Result<List<Module>> = withContext(Dispatchers.IO) {
         runCatching {
@@ -26,8 +23,10 @@ class ModuleRepositoryImpl : ModuleRepository {
                 .asSequence()
                 .map { array.getJSONObject(it) }
                 .map { obj ->
+                    val moduleId = obj.getString("id")
+                    val moduleDir = "/data/adb/modules/$moduleId"
                     Module(
-                        id = obj.getString("id"),
+                        id = moduleId,
                         name = obj.optString("name"),
                         author = obj.optString("author", "Unknown"),
                         version = obj.optString("version", "Unknown"),
@@ -40,6 +39,7 @@ class ModuleRepositoryImpl : ModuleRepository {
                         hasWebUi = obj.optBoolean("web"),
                         hasActionScript = obj.optBoolean("action"),
                         metamodule = (obj.optInt("metamodule") != 0) || obj.optBoolean("metamodule"),
+                        zygiskRequired = zygiskRequired(moduleDir),
                         actionIconPath = obj.optString("actionIcon").takeIf { it.isNotBlank() },
                         webUiIconPath = obj.optString("webuiIcon").takeIf { it.isNotBlank() },
                         preinit = obj.optString("preinit")

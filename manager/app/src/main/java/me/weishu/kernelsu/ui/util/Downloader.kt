@@ -53,21 +53,29 @@ internal suspend fun isDownloadAvailable(uri: Uri): Boolean = withContext(Dispat
 }
 
 suspend fun checkNewVersion(): LatestVersionInfo = runCatching {
-    val url = "https://api.github.com/repos/tiann/KernelSU/releases/latest"
+    val url = "https://api.github.com/repos/bklynali/BK-KSU/releases/latest"
     val request = Request.Builder().url(url).build()
     val json = ksuApp.updateHttpClient.newCall(request).readJson(timeoutMillis = 5_000)
     val changelog = json.optString("body")
 
     val assets = json.getJSONArray("assets")
-    val versionPattern = Regex("v(.+?)_(\\d+)-")
+    // Match filenames like:
+    // BK-KSU_v1.0.1_32221-release.apk
+    // BK-KSU_v1.0.1_32221.apk
+    val nameRegex = Regex("BK-KSU_(v?\\d+(?:\\.\\d+){1,2})")
+    val codeRegex = Regex("BK-KSU_.*?_(\\d+)")
     for (i in 0 until assets.length()) {
         val asset = assets.getJSONObject(i)
         val name = asset.getString("name")
         if (!name.endsWith(".apk")) continue
 
-        val match = versionPattern.find(name) ?: continue
+        val nameMatch = nameRegex.find(name) ?: continue
+        val versionName = nameMatch.groupValues.getOrNull(1) ?: continue
+        val codeMatch = codeRegex.find(name) ?: continue
+        val versionCode = codeMatch.groupValues.getOrNull(1)?.toIntOrNull() ?: continue
         return@runCatching LatestVersionInfo(
-            versionCode = match.groupValues[2].toInt(),
+            versionCode = versionCode,
+            versionName = versionName,
             downloadUrl = asset.getString("browser_download_url"),
             changelog = changelog,
         )

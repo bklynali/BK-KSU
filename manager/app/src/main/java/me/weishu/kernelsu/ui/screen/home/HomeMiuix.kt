@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
@@ -465,7 +467,7 @@ private fun SupportLinks(
                     tint = colorScheme.onBackground,
                 )
             },
-            onClick = { onOpenUrl("https://patreon.com/weishu") },
+            onClick = { onOpenUrl("https://www.paypal.com/donate/?hosted_button_id=NG7V3KC74AHVE") },
         )
         ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),
@@ -562,11 +564,24 @@ private fun InfoCard(
                     content = systemInfo.deviceModel,
                 )
                 InfoText(
+                    icon = Icons.Filled.Info,
+                    title = stringResource(R.string.home_build_number),
+                    content = systemInfo.buildNumber,
+                )
+                InfoText(
                     icon = MiuixIcons.Symbol.FingerprintFacePassword.toImageVector(weight = SymbolWeights.Regular),
                     title = stringResource(R.string.home_fingerprint),
                     content = systemInfo.fingerprint,
-                    bottomPadding = 0.dp,
+                    bottomPadding = if (systemInfo.zygiskName != "None") 24.dp else 0.dp,
                 )
+                if (systemInfo.zygiskName != "None") {
+                    InfoText(
+                        icon = Icons.Filled.Extension,
+                        title = stringResource(R.string.zygisk_status),
+                        content = "${stringResource(R.string.enabled)} | ${systemInfo.zygiskName} | ${systemInfo.zygiskVersion}",
+                        bottomPadding = 0.dp,
+                    )
+                }
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -624,8 +639,11 @@ private val previewSystemInfo = SystemInfo(
     kernelVersion = "6.12.23-android16-5-g123456789000-abogki123456789-4k",
     managerVersion = "3.0.0 (30000)",
     deviceModel = "Xiaomi 17 Pro Max",
+    buildNumber = "OS3.0.313.0.WPBCNXM",
     fingerprint = "Xiaomi/popsicle/popsicle:16/BQ2A.250705.001-BP2A.250605.031.A3/OS3.0.313.0.WPBCNXM:user/release-keys",
     selinuxStatus = "Enforcing",
+    zygiskName = "None",
+    zygiskVersion = "None",
     seccompStatus = 2
 )
 
